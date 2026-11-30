@@ -20,7 +20,7 @@ enum AntigravityWorkspaceBridge {
 
     static func openWorkspace(_ directory: URL) throws -> AntigravityProjectRegistration {
         guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) else {
-            throw AgentLaunchError.unavailable("未检测到 Antigravity（反重力）桌面端。")
+            throw AgentLaunchError.unavailable("未检测到 Antigravity桌面端。")
         }
         launchLock.lock()
         defer { launchLock.unlock() }
@@ -58,11 +58,11 @@ enum AntigravityWorkspaceBridge {
             Thread.sleep(forTimeInterval: 0.3)
         } while Date() < deadline
         guard let client else {
-            throw AgentLaunchError.launchFailed("反重力本机项目服务尚未就绪，或当前版本不支持此接口。请打开桌面端并登录后重试。")
+            throw AgentLaunchError.launchFailed("Antigravity 本机项目服务尚未就绪，或当前版本不支持此接口。请打开桌面端并登录后重试。")
         }
         defer { client.close() }
         guard projectIDs.count <= 5000 else {
-            throw AgentLaunchError.launchFailed("反重力项目数量超过本次安全读取上限，未创建新项目。")
+            throw AgentLaunchError.launchFailed("Antigravity 项目数量超过本次安全读取上限，未创建新项目。")
         }
 
         let normalized = directory.standardizedFileURL.resolvingSymlinksInPath()
@@ -102,7 +102,7 @@ enum AntigravityWorkspaceBridge {
             guard let saved = check["project"] as? [String: Any],
                   saved["id"] as? String == identifier,
                   AntigravityBridgeSupport.matches(saved, directory: normalized) else {
-                throw AgentLaunchError.launchFailed("反重力项目已提交，但目录核对未通过；未切换到该项目。")
+                throw AgentLaunchError.launchFailed("Antigravity 项目已提交，但目录核对未通过；未切换到该项目。")
             }
         }
         var components = URLComponents()
@@ -110,7 +110,7 @@ enum AntigravityWorkspaceBridge {
         components.host = "open"
         components.queryItems = [URLQueryItem(name: "project", value: identifier)]
         guard let link = components.url else {
-            throw AgentLaunchError.launchFailed("项目已准备好，但未能唤醒反重力桌面端。")
+            throw AgentLaunchError.launchFailed("项目已准备好，但未能唤醒 Antigravity 桌面端。")
         }
         // Bind the deep link to the same verified installation, not the default scheme handler.
         let opened = AntigravityReply()
@@ -118,11 +118,11 @@ enum AntigravityWorkspaceBridge {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true
         NSWorkspace.shared.open([link], withApplicationAt: app, configuration: configuration) { _, error in
-            opened.store(error == nil ? .success([:]) : .failure(AgentLaunchError.launchFailed("项目已准备好，但未能唤醒反重力桌面端。")))
+            opened.store(error == nil ? .success([:]) : .failure(AgentLaunchError.launchFailed("项目已准备好，但未能唤醒 Antigravity 桌面端。")))
             completion.signal()
         }
         guard completion.wait(timeout: .now() + 10) == .success, let outcome = opened.take() else {
-            throw AgentLaunchError.launchFailed("反重力打开项目超时，请重试。")
+            throw AgentLaunchError.launchFailed("Antigravity 打开项目超时，请重试。")
         }
         _ = try outcome.get()
         return AntigravityProjectRegistration(title: title, created: created)
@@ -133,7 +133,7 @@ enum AntigravityWorkspaceBridge {
         CFPreferencesSetValue(accessPreference as CFString, nil, domain,
                               kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         guard CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) else {
-            throw AgentLaunchError.launchFailed("无法撤销反重力本机接入许可，请重试。")
+            throw AgentLaunchError.launchFailed("无法撤销 Antigravity 本机接入许可，请重试。")
         }
     }
 
@@ -145,8 +145,8 @@ enum AntigravityWorkspaceBridge {
         let ask = {
             NSApp.activate(ignoringOtherApps: true)
             let alert = NSAlert()
-            alert.messageText = "允许连接反重力的本机项目接口？"
-            alert.informativeText = "OpenInAgent 会读取反重力本机进程的临时连接令牌，用于查询或创建所选文件夹的项目。令牌不保存、不上传，不读取聊天内容，不发送任务。你可在“显示设置…”中撤销。"
+            alert.messageText = "允许连接 Antigravity 的本机项目接口？"
+            alert.informativeText = "OpenInAgent 会读取 Antigravity 本机进程的临时连接令牌，用于查询或创建所选文件夹的项目。令牌不保存、不上传，不读取聊天内容，不发送任务。你可在“显示设置…”中撤销。"
             alert.addButton(withTitle: "允许")
             alert.addButton(withTitle: "取消")
             return alert.runModal() == .alertFirstButtonReturn
@@ -156,7 +156,7 @@ enum AntigravityWorkspaceBridge {
         CFPreferencesSetValue(accessPreference as CFString, kCFBooleanTrue, domain,
                               kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         guard CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) else {
-            throw AgentLaunchError.launchFailed("无法保存反重力本机项目访问许可。")
+            throw AgentLaunchError.launchFailed("无法保存 Antigravity 本机项目访问许可。")
         }
     }
 
@@ -218,7 +218,7 @@ enum AntigravityWorkspaceBridge {
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         guard allowing.contains(process.terminationStatus), let text = String(data: data, encoding: .utf8) else {
-            throw AgentLaunchError.launchFailed("无法核对反重力的本机进程。")
+            throw AgentLaunchError.launchFailed("无法核对 Antigravity 的本机进程。")
         }
         return text
     }
@@ -262,7 +262,7 @@ enum AntigravityBridgeSupport {
 
     static func projects(from response: [String: Any], requestedIDs: [String]) throws -> [[String: Any]] {
         func invalid() -> AgentLaunchError {
-            .launchFailed("反重力项目列表读取不完整，未创建新项目。请稍后重试。")
+            .launchFailed("Antigravity 项目列表读取不完整，未创建新项目。请稍后重试。")
         }
         for key in ["notFoundIds", "failedIds"] {
             if response[key] != nil && !(response[key] is [String]) { throw invalid() }
@@ -325,7 +325,7 @@ enum AntigravityBridgeSupport {
     static func bundledCertificates(_ app: URL) throws -> [Data] {
         let file = try FileHandle(forReadingFrom: app.appendingPathComponent("Contents/Resources/app.asar"))
         defer { try? file.close() }
-        func fail() -> AgentLaunchError { .launchFailed("无法读取反重力自带的本机服务证书；请更新反重力或 OpenInAgent。") }
+        func fail() -> AgentLaunchError { .launchFailed("无法读取 Antigravity 自带的本机服务证书；请更新 Antigravity 或 OpenInAgent。") }
         guard let header = try file.read(upToCount: 16), header.count == 16 else { throw fail() }
         func integer(_ index: Int) -> Int {
             header[index..<index + 4].enumerated().reduce(0) { $0 | Int($1.element) << (8 * $1.offset) }
@@ -385,7 +385,7 @@ private final class AntigravityLocalClient: NSObject, URLSessionDelegate, URLSes
         guard ["ListProjects", "ReadProjects", "ReadProject", "CreateProject"].contains(method), server.isOwned,
               let listening = try? AntigravityWorkspaceBridge.run("/usr/sbin/lsof", ["-nP", "-a", "-p", String(server.pid), "-iTCP", "-sTCP:LISTEN", "-Fn"]),
               AntigravityBridgeSupport.ports(in: listening).contains(port) else {
-            throw AgentLaunchError.launchFailed("反重力本机服务进程已改变，请重试。")
+            throw AgentLaunchError.launchFailed("Antigravity 本机服务进程已改变，请重试。")
         }
         let url = URL(string: "https://127.0.0.1:\(port)/exa.language_server_pb.LanguageServerService/\(method)")!
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 6)
@@ -399,12 +399,12 @@ private final class AntigravityLocalClient: NSObject, URLSessionDelegate, URLSes
         let task = session.dataTask(with: request) { data, response, error in
             defer { semaphore.signal() }
             guard error == nil, let response = response as? HTTPURLResponse else {
-                reply.store(.failure(AgentLaunchError.launchFailed("无法安全连接反重力本机项目服务。")))
+                reply.store(.failure(AgentLaunchError.launchFailed("无法安全连接 Antigravity 本机项目服务。")))
                 return
             }
             guard response.statusCode == 200, let data, data.count <= 8_388_608,
                   let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                reply.store(.failure(AgentLaunchError.launchFailed("反重力本机项目接口未成功响应（HTTP \(response.statusCode)）。")))
+                reply.store(.failure(AgentLaunchError.launchFailed("Antigravity 本机项目接口未成功响应（HTTP \(response.statusCode)）。")))
                 return
             }
             reply.store(.success(object))
@@ -412,7 +412,7 @@ private final class AntigravityLocalClient: NSObject, URLSessionDelegate, URLSes
         task.resume()
         guard semaphore.wait(timeout: .now() + 8) == .success, let outcome = reply.take() else {
             task.cancel()
-            throw AgentLaunchError.launchFailed("反重力本机项目接口响应超时，请稍后重试。")
+            throw AgentLaunchError.launchFailed("Antigravity 本机项目接口响应超时，请稍后重试。")
         }
         return try outcome.get()
     }

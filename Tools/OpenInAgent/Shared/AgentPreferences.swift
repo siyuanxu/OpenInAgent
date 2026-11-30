@@ -20,7 +20,7 @@ enum AgentKind: String, CaseIterable {
         case .codex: return "Codex"
         case .dsh: return "DSH"
         case .claude: return "Claude Desktop"
-        case .antigravity: return "Antigravity（反重力）"
+        case .antigravity: return "Antigravity"
         case .hermes: return "Hermes"
         case .zcode: return "ZCode"
         case .kimi: return "Kimi"

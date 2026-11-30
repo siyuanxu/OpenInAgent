@@ -16,7 +16,7 @@ enum AgentLaunchError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .cancelled: return "已取消打开反重力。"
+        case .cancelled: return "已取消打开 Antigravity。"
         case .unavailable(let message),
              .invalidURL(let message),
              .launchFailed(let message),
@@ -64,7 +64,7 @@ enum AgentLauncher {
         case .antigravity:
             let available = AntigravityWorkspaceBridge.isInstalled
             return AgentAvailability(kind: kind, isAvailable: available,
-                detail: available ? "已安装，可创建或复用目录项目；首次使用需允许本机接入" : "未检测到 Antigravity（反重力）桌面端")
+                detail: available ? "已安装，可创建或复用目录项目；首次使用需允许本机接入" : "未检测到 Antigravity桌面端")
         case .zcode:
             let available = applicationCanOpen(scheme: "zcode", host: "workspace")
             return AgentAvailability(
@@ -137,8 +137,8 @@ enum AgentLauncher {
         case .antigravity:
             let result = try AntigravityWorkspaceBridge.openWorkspace(normalized)
             return result.created
-                ? "已创建反重力项目“\(result.title)”并打开；任务尚未发送。"
-                : "已打开已有反重力项目“\(result.title)”。"
+                ? "已创建 Antigravity 项目“\(result.title)”并打开；任务尚未发送。"
+                : "已打开已有 Antigravity 项目“\(result.title)”。"
 
         case .zcode:
             try openURL(

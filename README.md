@@ -1,8 +1,8 @@
 # OpenInAgent
 
-从 macOS Finder 当前目录打开 Codex、DeepSeek Harness（DSH）、Claude Desktop、Antigravity（反重力）、终端或其他本地 Agent。
+从 macOS Finder 当前目录打开 Codex、DeepSeek Harness（DSH）、Claude Desktop、Antigravity、终端或其他本地 Agent。
 
-新安装默认显示 **Codex、DSH、Claude Desktop、Antigravity（反重力）、终端**。点击 **显示设置…** 可启用或隐藏任意入口，选择会自动保存，并同步到工具栏、本地右键菜单和主窗口。升级保留已保存的选择；已有设置的用户可在此勾选新增入口。
+新安装默认显示 **Codex、DSH、Claude Desktop、Antigravity、终端**。点击 **显示设置…** 可启用或隐藏任意入口，选择会自动保存，并同步到工具栏、本地右键菜单和主窗口。升级保留已保存的选择；已有设置的用户可在此勾选新增入口。
 
 ## 安装
 
@@ -29,7 +29,7 @@
 | Codex | 将目录交给 Codex 桌面端；初始化可预填“项目启动会话”，需用户核对后发送。 |
 | DSH | 登记到 DeepSeek Harness 桌面端的工作区列表并唤醒应用，进入工作区仍需点击侧栏。 |
 | Claude Desktop | 通过 macOS 原生“打开文件夹”入口唤醒桌面端，将目录带入新任务；首次访问由 Claude 询问文件夹权限。 |
-| Antigravity（反重力） | 创建或复用对应目录的本机项目，并打开桌面端项目页面；不发送任务。首次使用需允许本机项目接入。 |
+| Antigravity | 创建或复用对应目录的本机项目，并打开桌面端项目页面；不发送任务。首次使用需允许本机项目接入。 |
 | 终端 | 使用 macOS 自带 Terminal，工作目录为所选目录。 |
 | Hermes | 调用 `hermes desktop --cwd`，需要已安装相应 CLI。 |
 | ZCode | 使用 `zcode://workspace/open` 入口。 |

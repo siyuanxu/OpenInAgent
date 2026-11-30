@@ -53,7 +53,7 @@ final class SettingsWindowController: NSWindowController {
         saveStatus.font = .systemFont(ofSize: 12)
         saveStatus.textColor = .secondaryLabelColor
         stack.addArrangedSubview(saveStatus)
-        let revokeAccess = NSButton(title: "撤销反重力本机接入许可", target: self,
+        let revokeAccess = NSButton(title: "撤销 Antigravity 本机接入许可", target: self,
                                     action: #selector(revokeAntigravityAccess))
         stack.addArrangedSubview(revokeAccess)
         contentView.addSubview(stack)
@@ -70,7 +70,7 @@ final class SettingsWindowController: NSWindowController {
     @objc private func revokeAntigravityAccess() {
         do {
             try AntigravityWorkspaceBridge.revokeAccess()
-            saveStatus.stringValue = "已撤销，下次打开反重力时会重新询问。"
+            saveStatus.stringValue = "已撤销，下次打开 Antigravity 时会重新询问。"
             saveStatus.textColor = .secondaryLabelColor
         } catch {
             saveStatus.stringValue = error.localizedDescription
